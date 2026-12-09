@@ -1,0 +1,25 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  creationTimestamp: "2026-12-09T13:33:18Z"
+  name: hpa-test
+  namespace: mariuszm
+  resourceVersion: "1089447"
+  uid: f974e2f7-e6ce-43bc-9cdb-c88cd95af683
+spec:
+  maxReplicas: 5
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 50
+        type: Utilization
+    type: Resource
+  minReplicas: 1
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: hpa-test
+status:
+  currentMetrics: null
+  desiredReplicas: 0

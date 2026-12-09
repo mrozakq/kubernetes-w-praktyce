@@ -11,6 +11,10 @@ bin/
 obj/
 .venv/
 # Twoje pliki z labów i klucze TLS z ćwiczeń
-moje/
+# moje/ odblokowane na gałęzi moje-rozwiazania
 *.key
 *.crt
+
+# Moje dodatki
+.env
+*.env

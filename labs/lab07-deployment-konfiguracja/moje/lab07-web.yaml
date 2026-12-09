@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab07-web
+  labels:
+    app: lab07-web
+  annotations:
+    kubernetes.io/change-cause: "sondy"
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: lab07-web
+  template:
+    metadata:
+      labels:
+        app: lab07-web
+        version: v1
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.30
+        ports:
+        - containerPort: 80
+        readinessProbe:
+          httpGet: {path: /, port: 80}
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: {path: /, port: 80}
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        resources:
+          requests: {cpu: 50m, memory: 32Mi}
+          limits: {cpu: 100m, memory: 64Mi}
