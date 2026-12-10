@@ -1,0 +1,68 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: todos-default-deny
+  labels:
+    app.kubernetes.io/part-of: todos
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: todos
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-from-traefik
+  labels:
+    app.kubernetes.io/part-of: todos
+spec:
+  podSelector:
+    matchLabels:
+      app: todos-web
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
+    ports:
+    - {port: 8080, protocol: TCP}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-from-web
+  labels:
+    app.kubernetes.io/part-of: todos
+spec:
+  podSelector:
+    matchLabels:
+      app: todos-api
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: todos-web
+    ports:
+    - {port: 3001, protocol: TCP}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongo-from-api
+  labels:
+    app.kubernetes.io/part-of: todos
+spec:
+  podSelector:
+    matchLabels:
+      app: todos-mongo
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: todos-api
+    ports:
+    - {port: 27017, protocol: TCP}

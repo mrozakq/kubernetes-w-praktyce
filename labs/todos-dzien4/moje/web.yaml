@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: todos-web
+    app.kubernetes.io/part-of: todos
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: todos-web
+  template:
+    metadata:
+      labels:
+        app: todos-web
+        app.kubernetes.io/part-of: todos
+    spec:
+      serviceAccountName: web
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: web
+        image: 574921529806.dkr.ecr.eu-central-1.amazonaws.com/mariuszm/todos-web:1.0.0
+        ports:
+        - name: http
+          containerPort: 8080
+        envFrom:
+        - configMapRef:
+            name: todos-config
+        readinessProbe:
+          httpGet: {path: /, port: http}
+        resources:
+          requests: {cpu: 25m, memory: 32Mi}
+          limits: {cpu: 100m, memory: 64Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: ["ALL"]}
+        volumeMounts:
+        - {name: tmp, mountPath: /tmp}
+        - {name: confd, mountPath: /etc/nginx/conf.d}
+      volumes:
+      - {name: tmp, emptyDir: {}}
+      - {name: confd, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  labels:
+    app.kubernetes.io/part-of: todos
+spec:
+  selector:
+    app: todos-web
+  ports:
+  - name: http
+    port: 80
+    targetPort: http

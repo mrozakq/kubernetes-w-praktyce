@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: image-puller
+imagePullSecrets:
+- name: fake-registry
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: puller-test
+spec:
+  serviceAccountName: image-puller
+  containers:
+  - name: nginx
+    image: nginx:1.30
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {cpu: 200m, memory: 64Mi}
